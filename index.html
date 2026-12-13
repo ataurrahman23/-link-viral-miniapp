@@ -1,0 +1,160 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Link Viral 27</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#0b0c14;color:#f7f7ff;
+ font-family:Arial,sans-serif;padding-bottom:30px
+}
+header{
+ padding:22px 18px;display:flex;align-items:center;
+ justify-content:space-between;background:#10111c;
+ position:sticky;top:0;z-index:5
+}
+.logo{font-size:23px;font-weight:800}
+.logo span{color:#c04dff}
+.btn{
+ border:0;border-radius:14px;padding:13px 18px;
+ color:white;font-weight:bold;background:linear-gradient(110deg,#8050ff,#f044b4);
+ cursor:pointer
+}
+.search{padding:16px}
+input{
+ width:100%;padding:15px;border-radius:13px;
+ border:1px solid #292c40;background:#171927;
+ color:white;font-size:15px;outline:none
+}
+.categories{
+ display:flex;gap:9px;overflow-x:auto;padding:0 16px 18px
+}
+.category{
+ white-space:nowrap;padding:11px 19px;border-radius:30px;
+ background:#171927;border:1px solid #292c40;color:#ddd;
+ cursor:pointer
+}
+.category.active{background:linear-gradient(110deg,#8050ff,#ed45b8);border:0}
+.heading{font-size:20px;font-weight:bold;padding:12px 18px}
+.heading span{color:#c05aff}
+.trending{
+ display:flex;gap:14px;overflow-x:auto;padding:5px 16px 20px
+}
+.trend{
+ min-width:230px;background:#191b2a;padding:12px;
+ border-radius:18px;border:1px solid #292c40
+}
+.trend .cover{height:125px}
+.cover{
+ background:linear-gradient(135deg,#3a245f,#202b4d);
+ border-radius:13px;display:flex;align-items:center;
+ justify-content:center;font-size:42px
+}
+.trend h3{font-size:15px;margin-bottom:4px}
+.muted{color:#9298b2;font-size:13px}
+.grid{
+ display:grid;grid-template-columns:1fr 1fr;
+ gap:12px;padding:5px 14px
+}
+.video{
+ background:#181a29;border:1px solid #292c40;
+ padding:10px;border-radius:17px;min-width:0
+}
+.video .cover{height:125px}
+.video h3{font-size:14px;line-height:1.4;min-height:39px}
+.video button{width:100%;margin-top:8px;font-size:13px}
+.empty{padding:25px;text-align:center;color:#9298b2;grid-column:1/-1}
+footer{text-align:center;color:#727991;padding:28px 10px;font-size:12px}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">▶ Link <span>Viral 27</span></div>
+ <button class="btn" onclick="showProfile()">My Account</button>
+</header>
+
+<div class="search">
+ <input id="search" placeholder="🔍 Search videos..." oninput="render()">
+</div>
+
+<div class="categories" id="categories"></div>
+
+<div class="heading">🔥 Today's <span>Trending</span></div>
+<div class="trending" id="trending"></div>
+
+<div class="heading">🎬 Video <span>Library</span></div>
+<div class="grid" id="videos"></div>
+
+<footer>
+ Link Viral 27 · Powered by Telegram Mini App
+</footer>
+
+<script>
+const tg=window.Telegram?.WebApp;
+tg?.ready();
+tg?.expand();
+
+const data=[
+ {title:"Bangla Viral Video 01",cat:"Viral Only",icon:"🎬"},
+ {title:"Trending Creator Video",cat:"TikTok Viral",icon:"📱"},
+ {title:"Popular Entertainment",cat:"All",icon:"⭐"},
+ {title:"Featured Video 04",cat:"Expose",icon:"🔥"},
+ {title:"Bangla Trending Video",cat:"Viral Only",icon:"🎥"},
+ {title:"New Creator Video",cat:"TikTok Viral",icon:"✨"}
+];
+
+const cats=["All","Viral Only","Expose","TikTok Viral"];
+let selected="All";
+
+function makeCategories(){
+ document.getElementById("categories").innerHTML=
+ cats.map(c=>`<button class="category ${c===selected?"active":""}"
+ onclick="selectCat('${c}')">${c}</button>`).join("");
+}
+
+function render(){
+ const q=document.getElementById("search").value.toLowerCase();
+ const list=data.filter(v=>
+ (selected==="All"||v.cat===selected)&&v.title.toLowerCase().includes(q)
+ );
+ document.getElementById("videos").innerHTML=list.length?
+ list.map((v,i)=>`
+ <div class="video">
+ <div class="cover">${v.icon}</div>
+ <h3>${v.title}</h3>
+ <div class="muted">${v.cat}</div>
+ <button class="btn" onclick="watch(${data.indexOf(v)})">▶ Watch Video</button>
+ </div>`).join(""):`<div class="empty">No videos found.</div>`;
+}
+
+function selectCat(c){
+ selected=c;makeCategories();render();
+}
+
+function watch(i){
+ const v=data[i];
+ alert("Demo: "+v.title+"\nএখানে পরবর্তীতে অনুমোদিত ভিডিও প্লেয়ার যুক্ত হবে।");
+}
+
+function showProfile(){
+ const user=tg?.initDataUnsafe?.user;
+ alert(user?"Welcome, "+(user.first_name||"User"):"Telegram user profile");
+}
+
+document.getElementById("trending").innerHTML=data.slice(0,3).map(v=>`
+ <div class="trend">
+ <div class="cover">${v.icon}</div>
+ <h3>${v.title}</h3>
+ <div class="muted">🔥 Trending</div>
+ </div>`).join("");
+
+makeCategories();
+render();
+</script>
+</body>
+</html>
