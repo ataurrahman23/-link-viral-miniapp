@@ -1,0 +1,99 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Link Viral 27 Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;min-height:100vh;background:#0b0c14;
+ color:white;font-family:Arial,sans-serif;
+ display:flex;align-items:center;justify-content:center;padding:20px
+}
+.login{
+ width:100%;max-width:390px;background:#181a29;
+ padding:28px;border-radius:20px;border:1px solid #30334a
+}
+h2{text-align:center;margin-top:0}
+h2 span{color:#c04dff}
+input{
+ width:100%;padding:15px;margin:10px 0;
+ border-radius:12px;border:1px solid #34364d;
+ background:#10111c;color:white;font-size:15px
+}
+button{
+ width:100%;padding:15px;border:0;border-radius:12px;
+ color:white;font-weight:bold;font-size:15px;
+ background:linear-gradient(110deg,#8050ff,#f044b4);
+ cursor:pointer;margin-top:12px
+}
+#message{text-align:center;color:#ff8585;font-size:13px;margin-top:15px}
+small{display:block;text-align:center;color:#9298b2;margin-top:18px}
+</style>
+</head>
+<body>
+<div class="login">
+<h2>👑 Link <span>Viral 27</span></h2>
+<p style="text-align:center;color:#9298b2">Admin Dashboard Login</p>
+
+<input id="email" type="email" placeholder="Admin Email">
+<input id="password" type="password" placeholder="Password">
+
+<button onclick="login()">LOGIN</button>
+<div id="message"></div>
+<small>Secure Admin Access</small>
+</div>
+
+<script>
+const SUPABASE_URL="https://bqzvitjhazgnezxbanos.supabase.co";
+const SUPABASE_KEY="sb_publishable_s2rgSU6lpinp6jeyeOdeSg_BGwfx4dV";
+
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+async function login(){
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+ const msg=document.getElementById("message");
+
+ if(!email || !password){
+  msg.textContent="Enter email and password";
+  return;
+ }
+
+ msg.textContent="Checking account...";
+
+ try{
+  const {data,error}=await db.auth.signInWithPassword({
+   email,password
+  });
+
+  if(error) throw error;
+
+  const {data:admin,error:adminError}=await db
+   .from("admin_users")
+   .select("user_id")
+   .eq("user_id",data.user.id)
+   .maybeSingle();
+
+  if(adminError) throw adminError;
+
+  if(!admin){
+   await db.auth.signOut();
+   throw new Error("Access denied: Not an admin account.");
+  }
+
+  msg.style.color="#66e6a0";
+  msg.textContent="Admin verified!";
+
+  alert("Admin login successful!");
+ }catch(error){
+  msg.style.color="#ff8585";
+  msg.textContent=error.message;
+ }
+}
+</script>
+</body>
+</html>
